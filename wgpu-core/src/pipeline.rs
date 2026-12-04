@@ -36,7 +36,7 @@ use crate::{
 /// at draw time as opposed to initialization time.
 #[derive(Debug, Default)]
 pub(crate) struct LateSizedBufferGroup {
-    // The order has to match `BindGroup::late_buffer_binding_sizes`.
+    /// Shader-required sizes of `BindGroupLayout::late_sized_bindings`, in the same order.
     pub(crate) shader_sizes: Vec<wgt::BufferAddress>,
 }
 
@@ -696,6 +696,19 @@ impl ComputePipeline {
             });
         };
         bgl
+    }
+
+    pub fn get_subgroup_size(self: &Arc<Self>) -> Option<u32> {
+        if !self
+            .device
+            .features
+            .contains(wgt::Features::COMPUTE_PIPELINE_SUBGROUP_SIZE)
+        {
+            return None;
+        }
+        self.raw()
+            .ok()
+            .and_then(hal::DynComputePipeline::get_subgroup_size)
     }
 }
 
