@@ -150,7 +150,7 @@ fn choose_tier<C>(
     alpha: bool,
     mut find: impl FnMut(&str, &[khronos_egl::Int]) -> Option<C>,
 ) -> Option<(C, usize)> {
-    let mut attributes = Vec::with_capacity(9);
+    let mut attributes = Vec::with_capacity(15);
     for tier_max in (0..tiers.len()).rev() {
         attributes.clear();
         let mut surface_type = 0;
@@ -189,7 +189,24 @@ fn choose_config(
     let alpha = !matches!(srgb_kind, SrgbFrameBufferKind::None);
     let chosen = choose_tier(CONFIG_TIERS, alpha, |name, attributes| {
         log::debug!("\tTrying {name}");
-        match egl.choose_first_config(display, attributes) {
+        // Some drivers (e.g. SwiftShader on the Android 11 emulator) list an RGB565 config
+        // first when no alpha is requested, which quantizes every presented color.
+        let mut deep_attributes = Vec::with_capacity(attributes.len() + 6);
+        deep_attributes.extend_from_slice(&attributes[..attributes.len() - 1]);
+        deep_attributes.extend_from_slice(&[
+            khronos_egl::RED_SIZE,
+            8,
+            khronos_egl::GREEN_SIZE,
+            8,
+            khronos_egl::BLUE_SIZE,
+            8,
+            khronos_egl::NONE,
+        ]);
+        let config = match egl.choose_first_config(display, &deep_attributes) {
+            Ok(Some(config)) => Ok(Some(config)),
+            _ => egl.choose_first_config(display, attributes),
+        };
+        match config {
             Ok(Some(config)) => Some(config),
             Ok(None) => {
                 log::debug!("No config found!");
