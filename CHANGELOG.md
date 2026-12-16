@@ -519,6 +519,7 @@ By @cwfitzgerald in [#8388](https://github.com/gfx-rs/wgpu/pull/8388).
 
 #### GLES
 
+- Support EGL 1.4 drivers on Wayland, such as Mali's: get the display with `eglGetPlatformDisplayEXT` or `eglGetDisplay` when `eglGetPlatformDisplay` is missing, let window-capable configs present on Wayland without `EGL_NATIVE_RENDERABLE`, and retry window surfaces with `EGL_BACK_BUFFER` when `EGL_SINGLE_BUFFER` is refused. By @dXnSix in [#10708](https://github.com/gfx-rs/wgpu/issues/10708).
 - Fixed signed integer `%` (and `%=`) returning the wrong result for negative operands in the GLSL (OpenGL/GLES) backend, e.g. `-1 % 768` yielding `255` instead of `-1`. GLSL's `%` is undefined when either operand is negative, so signed remainder is now lowered as `a - b * (a / b)`, matching the SPIR-V, HLSL, and Metal backends. By @mstampfli in [#9687](https://github.com/gfx-rs/wgpu/pull/9687).
 - Fix negative argument for `atomicSub` yielding incorrect GLSL. By @ErichDonGubler in [#9924](https://github.com/gfx-rs/wgpu/pull/9924).
 - Avoid duplicate `EGL_SURFACE_TYPE` attributes when selecting an EGL framebuffer configuration, which caused Mesa to return no matching configurations. By @BlueJayLouche and @scroix in [#10048](https://github.com/gfx-rs/wgpu/pull/10048).
